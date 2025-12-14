@@ -1,0 +1,3 @@
+# Abstract
+
+Cloverville’s coordinator, Green Bob, has requested a program to keep track of the “invisible work” that takes place within the village, as well as a website to anonymously display residents’ points. The aim of the project is to provide two organized software solutions that meet Green Bob’s requirements. A Java-based software application for administrative use and an unpersonalized website developed using HTML, CSS, and JavaScript were implemented following a primarily waterfall-based methodology with iterative refinements between phases. The result is a management program for Green Bob and a website that presents tasks and points to the residents.
