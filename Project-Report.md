@@ -24,25 +24,32 @@ Functional requirements are further divided based on the target users of the sys
 ### Functional Requirements
 
 Green Bob
-* As Green Bob, when I open the application, I want to be taken directly to an admin dashboard where I can access four tabs: Residents, Green Actions, Tasks, Products.
-* As Green Bob, when I select the “Residents” tab, I want to view a table of all residents with their personal points, so I can see how much each person has contributed.
-* As Green Bob, when I click “Add resident”, I want to fill in a form and save a new resident, so that the new resident appears in the residents table.
-* As Green Bob, when I select a resident from the list, I want to view and edit their information and personal points, or delete them, so I can keep the data up to date.
-* As Green Bob, when I select the “Green Actions” tab, I want to view a list of all green actions and their green-point values, so I can maintain the inspiration catalogue.
-* As Green Bob, when I click “Add green action”, I want to create a new green action with its description and green-point value, so that it appears in the list.
-* As Green Bob, when I select a green action, I want to edit or delete it, so I can adjust the catalogue over time.
-* As Green Bob, when I select the “Tasks” tab, I want to view a list of communal tasks with their status and assigned resident (if any), so I can manage the shared work.
-* As Green Bob, when I click “Add task”, I want to create a new task, link it to a green action, and optionally assign a resident, so it becomes available for tracking.
-* As Green Bob, when I update a task to “In progress” or “Completed”, the system must verify that a resident is assigned and, for “Completed”, automatically add personal points to that resident, so points stay consistent.
-* As Green Bob, when I select the “Products” tab, I want to see all current trade offers with their personal-point price, so I can manage what residents can “buy” with their points.
-* As Green Bob, when a resident wants to acquire a product, I want to be able to register the trade in the system, so their personal points are reduced accordingly and the product is marked as taken/fulfilled.
+1. As Green Bob, when I open the application, I want to be taken directly to an admin dashboard where I can access four tabs: Residents, Green Actions, Tasks, Products.
+2. As Green Bob, when I select the “Residents” tab, I want to view a table of all residents with their personal points, so I can see how much each person has contributed.
+3. As Green Bob, when I click “Add resident”, I want to fill in a form and save a new resident, so that the new resident appears in the residents table.
+4. As Green Bob, when I select a resident from the list, I want to view and edit their information and personal points, or delete them, so I can keep the data up to date.
+5. As Green Bob, when I select the “Green Actions” tab, I want to view a list of all green actions and their green-point values, so I can maintain the inspiration catalogue.
+6. As Green Bob, when I click “Add green action”, I want to create a new green action with its description and green-point value, so that it appears in the list.
+7. As Green Bob, when I select a green action, I want to edit or delete it, so I can adjust the catalogue over time.
+8. As Green Bob, when I select the “Tasks” tab, I want to view a list of communal tasks with their status and assigned resident (if any), so I can manage the shared work.
+9. As Green Bob, when I click “Add task”, I want to create a new task, link it to a green action, and optionally assign a resident, so it becomes available for tracking.
+10. As Green Bob, when I update a task to “In progress” or “Completed”, the system must verify that a resident is assigned and, for “Completed”, automatically add personal points to that resident, so points stay consistent.
+11. As Green Bob, when I select the “Products” tab, I want to see all current trade offers with their personal-point price, so I can manage what residents can “buy” with their points.
+12. As Green Bob, when a resident wants to acquire a product, I want to be able to register the trade in the system, so their personal points are reduced accordingly and the product is marked as taken/fulfilled.
 
 Residents
-* As a Resident, when I open the website, I want to see three tabs: Tasks, Points, Products, so I can explore what is happening in Cloverville.
-* As a Resident, when I open the “Tasks” tab, I want to see open tasks displayed (e.g., as cards) with their details, so I can decide what I might want to help with and then contact Green Bob.
-* As a Resident, when I open the “Points” tab, I want to see an anonymous ranking or summary of personal points (no names), so I can see overall engagement without competition.
-* As a Resident, when I open the “Products” tab, I want to see all available trade offers with their personal-point prices, so I know what I could potentially exchange my points for by contacting Green Bob.
+
+13. As a Resident, when I open the website, I want to see three tabs: Tasks, Points, Products, so I can explore what is happening in Cloverville.
+14. As a Resident, when I open the “Tasks” tab, I want to see open tasks displayed (e.g., as cards) with their details, so I can decide what I might want to help with and then contact Green Bob.
+15. As a Resident, when I open the “Points” tab, I want to see an anonymous ranking or summary of personal points (no names), so I can see overall engagement without competition.
+16. As a Resident, when I open the “Products” tab, I want to see all available trade offers with their personal-point prices, so I know what I could potentially exchange my points for by contacting Green Bob.
 
 ### Non-Functional Requirements
-* The website shall provide read-only access to residents.
-* Access to the administrative application shall be restricted to Green Bob.
+The website shall provide read-only access to residents.
+Access to the administrative application shall be restricted to Green Bob.
+
+## Use Case Diagram
+
+![alt](url)
+
+The use case diagram highlights the centralized management model of the system. All administrative and management-related use cases are exclusively associated with Green Bob, who acts as the single point of control for the management of residents, green actions, tasks, and product trades. In contrast, Residents are limited to non-interactive use cases, as their role is restricted to viewing information without direct interaction with the system. Even actions that affect residents directly, such as task assignment and product trades, are mediated and executed by Green Bob. This clear separation of responsibilities reinforces a controlled workflow and supports the non-competitive nature of the community.
