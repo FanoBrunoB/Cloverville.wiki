@@ -21,7 +21,7 @@ In this chapter, the reader is introduced to the analysis carried out during the
 The requirements are presented in two main categories: functional and non-functional requirements. 
 Functional requirements are further divided based on the target users of the system, distinguishing between requirements related to Green Bob and those related to the residents.
 
-## Functional Requirements
+### Functional Requirements
 
 Green Bob
 * As Green Bob, when I open the application, I want to be taken directly to an admin dashboard where I can access four tabs: Residents, Green Actions, Tasks, Products.
@@ -43,3 +43,6 @@ Residents
 * As a Resident, when I open the “Points” tab, I want to see an anonymous ranking or summary of personal points (no names), so I can see overall engagement without competition.
 * As a Resident, when I open the “Products” tab, I want to see all available trade offers with their personal-point prices, so I know what I could potentially exchange my points for by contacting Green Bob.
 
+### Non-Functional Requirements
+* The website shall provide read-only access to residents.
+* Access to the administrative application shall be restricted to Green Bob.
