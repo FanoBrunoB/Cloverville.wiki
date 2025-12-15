@@ -12,3 +12,34 @@ From both a social and technological perspective, there is a clear need for a li
 
 The goal of this project is to design and implement a technical solution that enables Green Bob to manage and track community activities digitally, while offering residents a publicly accessible interface to view tasks and accumulated points anonymously. This report is structured into several chapters. The following chapter describes the project analysis.
 
+# Analysis
+
+In this chapter, the reader is introduced to the analysis carried out during the development of the project. It presents the identified functional and non-functional requirements, as well as the use case diagram and corresponding use case descriptions. Additionally, this chapter includes one of the activity diagrams, while the remaining activity diagrams are provided in the appendix, together with the domain model.
+
+## Requirements
+
+The requirements are presented in two main categories: functional and non-functional requirements. 
+Functional requirements are further divided based on the target users of the system, distinguishing between requirements related to Green Bob and those related to the residents.
+
+## Functional Requirements
+
+Green Bob
+* As Green Bob, when I open the application, I want to be taken directly to an admin dashboard where I can access four tabs: Residents, Green Actions, Tasks, Products.
+* As Green Bob, when I select the “Residents” tab, I want to view a table of all residents with their personal points, so I can see how much each person has contributed.
+* As Green Bob, when I click “Add resident”, I want to fill in a form and save a new resident, so that the new resident appears in the residents table.
+* As Green Bob, when I select a resident from the list, I want to view and edit their information and personal points, or delete them, so I can keep the data up to date.
+* As Green Bob, when I select the “Green Actions” tab, I want to view a list of all green actions and their green-point values, so I can maintain the inspiration catalogue.
+* As Green Bob, when I click “Add green action”, I want to create a new green action with its description and green-point value, so that it appears in the list.
+* As Green Bob, when I select a green action, I want to edit or delete it, so I can adjust the catalogue over time.
+* As Green Bob, when I select the “Tasks” tab, I want to view a list of communal tasks with their status and assigned resident (if any), so I can manage the shared work.
+* As Green Bob, when I click “Add task”, I want to create a new task, link it to a green action, and optionally assign a resident, so it becomes available for tracking.
+* As Green Bob, when I update a task to “In progress” or “Completed”, the system must verify that a resident is assigned and, for “Completed”, automatically add personal points to that resident, so points stay consistent.
+* As Green Bob, when I select the “Products” tab, I want to see all current trade offers with their personal-point price, so I can manage what residents can “buy” with their points.
+* As Green Bob, when a resident wants to acquire a product, I want to be able to register the trade in the system, so their personal points are reduced accordingly and the product is marked as taken/fulfilled.
+
+Residents
+* As a Resident, when I open the website, I want to see three tabs: Tasks, Points, Products, so I can explore what is happening in Cloverville.
+* As a Resident, when I open the “Tasks” tab, I want to see open tasks displayed (e.g., as cards) with their details, so I can decide what I might want to help with and then contact Green Bob.
+* As a Resident, when I open the “Points” tab, I want to see an anonymous ranking or summary of personal points (no names), so I can see overall engagement without competition.
+* As a Resident, when I open the “Products” tab, I want to see all available trade offers with their personal-point prices, so I know what I could potentially exchange my points for by contacting Green Bob.
+
