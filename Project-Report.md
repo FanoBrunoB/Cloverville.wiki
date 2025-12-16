@@ -94,3 +94,5 @@ The activity diagram emphasizes the validation logic required to create a task. 
 *insert domain*
 
 The domain model captures the core structure of the system and the dependencies between its main entities. Residents perform tasks, meaning a resident can be associated with multiple tasks over time, while each task is linked to a single resident once it is assigned. Tasks are explicitly based on green actions: every task references exactly one green action, and therefore a task cannot exist without an associated green action. This relationship ensures that tasks remain consistent and reusable, since they inherit their purpose and reward points from the underlying green action rather than being defined independently.
+
+# Desing
