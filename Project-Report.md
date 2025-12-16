@@ -95,4 +95,192 @@ The activity diagram emphasizes the validation logic required to create a task. 
 
 The domain model captures the core structure of the system and the dependencies between its main entities. Residents perform tasks, meaning a resident can be associated with multiple tasks over time, while each task is linked to a single resident once it is assigned. Tasks are explicitly based on green actions: every task references exactly one green action, and therefore a task cannot exist without an associated green action. This relationship ensures that tasks remain consistent and reusable, since they inherit their purpose and reward points from the underlying green action rather than being defined independently.
 
+Having completed the analysis, the next chapter focuses on the design of the proposed system.
+
 # Desing
+
+In this chapter, the reader is introduced to the design phase carried out before and during the implementation of the system. The chapter presents the class diagrams, including selected class examples, a sequence diagram, and the graphical user interface (GUI). Additionally, it covers the initial design decisions and layout choices defined prior to the start of the implementation.
+
+## Class Diagram
+
+*insert diagram*
+
+The class diagram presents a layered architecture where responsibilities are clearly separated.
+The application starts in the Main package with the Launcher, which loads the initial view managed by the LoginController. After a successful login, control is transferred to the DashboardController.
+
+The core of the diagram is centered around the DashboardController and the FormController.
+The DashboardController is responsible for displaying and managing the main records of the system, such as Residents, Tasks, Green Actions, and Products.
+The FormController handles the creation, editing, and validation of entities, managing user interactions through forms.
+
+Each main entity is associated with a corresponding Service class (ResidentService, TaskService, GreenActionService). These services encapsulate the logic for data handling and persistence, ensuring that information is loaded, updated, and kept consistent.
+
+In the Model layer, the domain relationships are defined. A Resident can be associated with multiple Tasks (0..*), while each Task belongs to exactly one Resident. Tasks are also linked to Green Actions, reflecting that tasks are conceptually based on green actions within the system.
+
+### Task Class
+
+*insert diagram of the class*
+
+The Task class represents a concrete unit of work derived from a green action. It encapsulates the core attributes required to track task execution, including title, status, deadline, and references to the associated green action and assigned resident. This class models the lifecycle of a task within the system and supports controlled state transitions through its getters and setters, ensuring consistency with the business rules defined during the analysis phase.
+
+## Sequence Diagram
+
+
+## GIU
+
+*admin tables*
+
+Images A, B, and C show the main tables displaying the records of Residents, Green Actions, and Products.
+These tables are layered on top of each other, and only one is visible at a time depending on the selected tab. When the page is initialized, all tables are configured inside the initialize method, where each column is defined along with the type of data it displays.
+
+During initialization, a refreshTables function is executed. This function calls the corresponding service classes to retrieve the latest data, stores the records in collections, and then injects them into the tables. A particular case is the Tasks table: in the JSON files, tasks store only IDs for related entities, but in the GUI the associated Resident and Green Action names are displayed. This mapping from IDs to readable values is also handled during initialization.
+
+*task creation & edition*
+
+Images D and E illustrate the creation and editing of tasks. The available Green Actions and Residents shown in the forms are the same records previously loaded into the tables. Once a task is created, its associated Green Action cannot be modified. Additionally, when a task is marked as completed, points are automatically assigned to the corresponding resident by updating their points through the ResidentService.
+
+*edit resident*
+
+Images F and G present the user editing and trading process. When a product is selected, the interface displays both the resident’s current points and the number of points that will be deducted if the trade is confirmed. This visual feedback allows Green Bob to manage trades clearly and maintain control over the points flow within Cloverville.
+
+## Website
+
+
+
+With the design phase completed, the structure and behavior of the system have been clearly defined through class diagrams, sequence diagrams, and interface design decisions. These design artifacts provide a solid foundation for the implementation, ensuring that the system behavior aligns with the requirements and analysis previously described. The following chapter focuses on the implementation of the proposed solution.
+
+# Implementation
+
+In this chapter, the implementation of the system is presented by focusing on selected key workflows within the codebase. The chapter describes the task editing process, the data flow responsible for populating the task table with the green action’s title and the resident’s name instead of internal IDs, and the mechanism used by the website to consume and display data from the underlying data structures. These examples illustrate how the previously defined design decisions and requirements were translated into a working implementation.
+
+### updateTask
+
+`@FXML`
+    `private void _updateTask_() {`
+
+        `String title = taskTitle.getText().trim();`
+        `String status = statusChoiceBox.getValue().trim();`
+        `String deadline = taskDeadline.getValue().toString();`
+        `String greenActionTitle = greenActionChoiceBox.getValue();`
+        `String residentName = residentChoiceBox.getValue();`
+        `GreenAction greenAction = greenActionService.getGreenActionsMap()`
+                `.values()`
+                `.stream()`
+                `.filter(g -> g.getTitle().equals(greenActionTitle))`
+                `.findFirst()`
+                `.orElseThrow(() -> new RuntimeException("Green Action not found"));`
+
+        `int residentId = -1;`
+        `Resident resident;`
+
+        `if(residentName != null){`
+            `residentId = residentService.getResidentMap()`
+                    `.values()`
+                    `.stream()`
+                    `.filter(r -> r.getName().equals(residentName))`
+                    `.map(Resident::getId)`
+                    `.findFirst()`
+                    `.orElseThrow(() -> new RuntimeException("Resident not found"));`
+        `}`
+
+        `if (title.isEmpty() || status.isEmpty() || deadline.isEmpty()) {`
+            `new Alert(Alert.AlertType.ERROR, "Title, status and deadline are required").showAndWait();`
+            `return;`
+        `}`
+
+        `if (residentId == -1){`
+            `status = "Open";`
+        `}`
+
+        `task.setTitle(title);`
+        `task.setDeadline(deadline);`
+        `task.setStatus(status);`
+        `task.setGreenActionAssigned(greenAction.getId());`
+        `task.setResidentAssigned(residentId);`
+
+        `taskService.updateTask(task);`
+
+        `if(status.equals("Completed")){`
+            `resident = residentService.getResidentMap()`
+                    `.values()`
+                    `.stream()`
+                    `.filter(r -> r.getName().equals(residentName))`
+                    `.findFirst()`
+                    `.orElseThrow(() -> new RuntimeException("Resident not found"));`
+
+            `resident.setPoints(resident.getPoints()+greenAction.getPoints());`
+            `residentService.updateResident(resident);`
+        `}`
+
+        `if (onSaveCallback != null) {`
+            `onSaveCallback.run();`
+        `}`
+
+        `Stage stage = (Stage) cancelButton.getScene().getWindow();`
+        `stage.close();`
+    `}`
+
+This function implements the task update workflow. After collecting and storing all input values, the system retrieves the ID of the green action that matches the name selected in the user interface. The resident ID is initially set to -1. If the resident name field is not empty, a resident has been selected and the corresponding ID is retrieved from the database.
+
+If the resident ID remains -1, the task is considered unassigned and the status is automatically restricted to Open. The task object is then populated with the updated values and persisted. Additionally, if the task status is set to Completed, the system retrieves the assigned resident from the database and automatically increments the resident’s total points based on the task’s reward value.
+
+### initialize & refreshTables
+
+`@FXML`
+    `public void initialize() {`
+
+        `idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));`
+        `nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));`
+        `pointsColumn.setCellValueFactory(new PropertyValueFactory<>("points"));`
+
+        `idGAColumn.setCellValueFactory(new PropertyValueFactory<>("id"));`
+        `titleGAColumn.setCellValueFactory(new PropertyValueFactory<>("title"));`
+        `descriptionGAColumn.setCellValueFactory(new PropertyValueFactory<>("description"));`
+        `pointsGAColumn.setCellValueFactory(new PropertyValueFactory<>("points"));`
+
+        `idTColumn.setCellValueFactory(new PropertyValueFactory<>("id"));`
+        `titleTColumn.setCellValueFactory(new PropertyValueFactory<>("title"));`
+        `statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));`
+        `deadlineColumn.setCellValueFactory(new PropertyValueFactory<>("deadline"));`
+        `greenActionColumn.setCellValueFactory(cellData -> {`
+            `Task task = cellData.getValue();`
+            `int gaId = task.getGreenActionAssigned(); // id associated`
+
+            `GreenAction ga = greenActionService.getById(gaId);`
+
+            `String title = (ga != null) ? ga.getTitle() : "—";`
+            `return new SimpleStringProperty(title); // title associated to that id`
+        `});`
+
+        `residentColumn.setCellValueFactory(cellData -> {`
+            `Task task = cellData.getValue();`
+            `int rId = task.getResidentAssigned(); // id associated`
+
+            `Resident r = residentService.getById(rId);`
+
+            `String name = (r != null) ? r.getName() : "—";`
+            `return new SimpleStringProperty(name); // name associated to that id`
+        `});`
+
+        `namePColumn.setCellValueFactory(new PropertyValueFactory<>("name"));`
+        `descriptionPColumn.setCellValueFactory(new PropertyValueFactory<>("description"));`
+        `pricePColumn.setCellValueFactory(new PropertyValueFactory<>("price"));`
+        `stockPColumn.setCellValueFactory(new PropertyValueFactory<>("stock"));`
+
+        `refreshTables();`
+    `}`
+
+`private void refreshTables() {`
+        `residents.setAll(residentService.getResidentMap().values());`
+        `greenActions.setAll(greenActionService.getGreenActionsMap().values());`
+        `tasks.setAll(taskService.getTasksMap().values());`
+        `products.setAll(productService.getProductsMap().values());`
+
+        `residentsTable.setItems(residents);`
+        `greenActionsTable.setItems(greenActions);`
+        `tasksTable.setItems(tasks);`
+        `productsTable.setItems(products);`
+    `}`
+
+The initialize and _refreshTables_ functions handle the data preparation and rendering logic for all tables within the application. However, this description focuses specifically on the task table. During initialization, task data is loaded and prepared for display. Since tasks internally store references to assigned residents and green actions using IDs, these IDs are resolved by querying the database to retrieve the corresponding resident names and green action titles.
+
+The resolved values are then injected into the task table during the execution of the _refreshTables_ function, where the table is populated using a preconfigured data collection. This approach decouples internal data representation from the user interface, ensuring that the table presents meaningful information while maintaining normalized data structures within the system.
