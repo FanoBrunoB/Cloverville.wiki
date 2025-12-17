@@ -154,133 +154,216 @@ In this chapter, the implementation of the system is presented by focusing on se
 
 ### updateTask
 
-`@FXML`
-    `private void _updateTask_() {`
+    private void updateTask() {
 
-        `String title = taskTitle.getText().trim();`
-        `String status = statusChoiceBox.getValue().trim();`
-        `String deadline = taskDeadline.getValue().toString();`
-        `String greenActionTitle = greenActionChoiceBox.getValue();`
-        `String residentName = residentChoiceBox.getValue();`
-        `GreenAction greenAction = greenActionService.getGreenActionsMap()`
-                `.values()`
-                `.stream()`
-                `.filter(g -> g.getTitle().equals(greenActionTitle))`
-                `.findFirst()`
-                `.orElseThrow(() -> new RuntimeException("Green Action not found"));`
+        String title = taskTitle.getText().trim();
+        String status = statusChoiceBox.getValue().trim();
+        String deadline = taskDeadline.getValue().toString();
+        String greenActionTitle = greenActionChoiceBox.getValue();
+        String residentName = residentChoiceBox.getValue();
+        GreenAction greenAction = greenActionService.getGreenActionsMap()
+                .values()
+                .stream()
+                .filter(g -> g.getTitle().equals(greenActionTitle))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Green Action not found"));
 
-        `int residentId = -1;`
-        `Resident resident;`
+        int residentId = -1;
+        Resident resident;
 
-        `if(residentName != null){`
-            `residentId = residentService.getResidentMap()`
-                    `.values()`
-                    `.stream()`
-                    `.filter(r -> r.getName().equals(residentName))`
-                    `.map(Resident::getId)`
-                    `.findFirst()`
-                    `.orElseThrow(() -> new RuntimeException("Resident not found"));`
-        `}`
+        if(residentName != null){
+            residentId = residentService.getResidentMap()
+                    .values()
+                    .stream()
+                    .filter(r -> r.getName().equals(residentName))
+                    .map(Resident::getId)
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("Resident not found"));
+        }
 
-        `if (title.isEmpty() || status.isEmpty() || deadline.isEmpty()) {`
-            `new Alert(Alert.AlertType.ERROR, "Title, status and deadline are required").showAndWait();`
-            `return;`
-        `}`
+        if (title.isEmpty() || status.isEmpty() || deadline.isEmpty()) {
+            new Alert(Alert.AlertType.ERROR, "Title, status and deadline are required").showAndWait();
+            return;
+        }
 
-        `if (residentId == -1){`
-            `status = "Open";`
-        `}`
+        if (residentId == -1){
+            status = "Open";
+        }
 
-        `task.setTitle(title);`
-        `task.setDeadline(deadline);`
-        `task.setStatus(status);`
-        `task.setGreenActionAssigned(greenAction.getId());`
-        `task.setResidentAssigned(residentId);`
+        task.setTitle(title);
+        task.setDeadline(deadline);
+        task.setStatus(status);
+        task.setGreenActionAssigned(greenAction.getId());
+        task.setResidentAssigned(residentId);
 
-        `taskService.updateTask(task);`
+        taskService.updateTask(task);
 
-        `if(status.equals("Completed")){`
-            `resident = residentService.getResidentMap()`
-                    `.values()`
-                    `.stream()`
-                    `.filter(r -> r.getName().equals(residentName))`
-                    `.findFirst()`
-                    `.orElseThrow(() -> new RuntimeException("Resident not found"));`
+        if(status.equals("Completed")){
+            resident = residentService.getResidentMap()
+                    .values()
+                    .stream()
+                    .filter(r -> r.getName().equals(residentName))
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("Resident not found"));
 
-            `resident.setPoints(resident.getPoints()+greenAction.getPoints());`
-            `residentService.updateResident(resident);`
-        `}`
+            resident.setPoints(resident.getPoints()+greenAction.getPoints());
+            residentService.updateResident(resident);
+        }
 
-        `if (onSaveCallback != null) {`
-            `onSaveCallback.run();`
-        `}`
+        if (onSaveCallback != null) {
+            onSaveCallback.run();
+        }
 
-        `Stage stage = (Stage) cancelButton.getScene().getWindow();`
-        `stage.close();`
-    `}`
+        Stage stage = (Stage) cancelButton.getScene().getWindow();
+        stage.close();
+    }
 
 This function implements the task update workflow. After collecting and storing all input values, the system retrieves the ID of the green action that matches the name selected in the user interface. The resident ID is initially set to -1. If the resident name field is not empty, a resident has been selected and the corresponding ID is retrieved from the database.
 
 If the resident ID remains -1, the task is considered unassigned and the status is automatically restricted to Open. The task object is then populated with the updated values and persisted. Additionally, if the task status is set to Completed, the system retrieves the assigned resident from the database and automatically increments the resident’s total points based on the task’s reward value.
 
-### initialize & refreshTables
+### initialize
 
-`@FXML`
-    `public void initialize() {`
+    public void initialize() {
 
-        `idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));`
-        `nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));`
-        `pointsColumn.setCellValueFactory(new PropertyValueFactory<>("points"));`
+        idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+        nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
+        pointsColumn.setCellValueFactory(new PropertyValueFactory<>("points"));
 
-        `idGAColumn.setCellValueFactory(new PropertyValueFactory<>("id"));`
-        `titleGAColumn.setCellValueFactory(new PropertyValueFactory<>("title"));`
-        `descriptionGAColumn.setCellValueFactory(new PropertyValueFactory<>("description"));`
-        `pointsGAColumn.setCellValueFactory(new PropertyValueFactory<>("points"));`
+        idGAColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+        titleGAColumn.setCellValueFactory(new PropertyValueFactory<>("title"));
+        descriptionGAColumn.setCellValueFactory(new PropertyValueFactory<>("description"));
+        pointsGAColumn.setCellValueFactory(new PropertyValueFactory<>("points"));
 
-        `idTColumn.setCellValueFactory(new PropertyValueFactory<>("id"));`
-        `titleTColumn.setCellValueFactory(new PropertyValueFactory<>("title"));`
-        `statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));`
-        `deadlineColumn.setCellValueFactory(new PropertyValueFactory<>("deadline"));`
-        `greenActionColumn.setCellValueFactory(cellData -> {`
-            `Task task = cellData.getValue();`
-            `int gaId = task.getGreenActionAssigned(); // id associated`
+        idTColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+        titleTColumn.setCellValueFactory(new PropertyValueFactory<>("title"));
+        statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
+        deadlineColumn.setCellValueFactory(new PropertyValueFactory<>("deadline"));
+        greenActionColumn.setCellValueFactory(cellData -> {
+            Task task = cellData.getValue();
+            int gaId = task.getGreenActionAssigned(); // id associated
 
-            `GreenAction ga = greenActionService.getById(gaId);`
+            GreenAction ga = greenActionService.getById(gaId);
 
-            `String title = (ga != null) ? ga.getTitle() : "—";`
-            `return new SimpleStringProperty(title); // title associated to that id`
-        `});`
+            String title = (ga != null) ? ga.getTitle() : "—";
+            return new SimpleStringProperty(title); // title associated to that id
+        });
 
-        `residentColumn.setCellValueFactory(cellData -> {`
-            `Task task = cellData.getValue();`
-            `int rId = task.getResidentAssigned(); // id associated`
+        residentColumn.setCellValueFactory(cellData -> {
+            Task task = cellData.getValue();
+            int rId = task.getResidentAssigned(); // id associated
 
-            `Resident r = residentService.getById(rId);`
+            Resident r = residentService.getById(rId);
 
-            `String name = (r != null) ? r.getName() : "—";`
-            `return new SimpleStringProperty(name); // name associated to that id`
-        `});`
+            String name = (r != null) ? r.getName() : "—";
+            return new SimpleStringProperty(name); // name associated to that id
+        });
 
-        `namePColumn.setCellValueFactory(new PropertyValueFactory<>("name"));`
-        `descriptionPColumn.setCellValueFactory(new PropertyValueFactory<>("description"));`
-        `pricePColumn.setCellValueFactory(new PropertyValueFactory<>("price"));`
-        `stockPColumn.setCellValueFactory(new PropertyValueFactory<>("stock"));`
+        namePColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
+        descriptionPColumn.setCellValueFactory(new PropertyValueFactory<>("description"));
+        pricePColumn.setCellValueFactory(new PropertyValueFactory<>("price"));
+        stockPColumn.setCellValueFactory(new PropertyValueFactory<>("stock"));
 
-        `refreshTables();`
-    `}`
+        refreshTables();
+    }
 
-`private void refreshTables() {`
-        `residents.setAll(residentService.getResidentMap().values());`
-        `greenActions.setAll(greenActionService.getGreenActionsMap().values());`
-        `tasks.setAll(taskService.getTasksMap().values());`
-        `products.setAll(productService.getProductsMap().values());`
 
-        `residentsTable.setItems(residents);`
-        `greenActionsTable.setItems(greenActions);`
-        `tasksTable.setItems(tasks);`
-        `productsTable.setItems(products);`
-    `}`
+### refreshTables
+
+    private void refreshTables() {
+        residents.setAll(residentService.getResidentMap().values());
+        greenActions.setAll(greenActionService.getGreenActionsMap().values());
+        tasks.setAll(taskService.getTasksMap().values());
+        products.setAll(productService.getProductsMap().values());
+
+        residentsTable.setItems(residents);
+        greenActionsTable.setItems(greenActions);
+        tasksTable.setItems(tasks);
+        productsTable.setItems(products);
+    }
 
 The initialize and _refreshTables_ functions handle the data preparation and rendering logic for all tables within the application. However, this description focuses specifically on the task table. During initialization, task data is loaded and prepared for display. Since tasks internally store references to assigned residents and green actions using IDs, these IDs are resolved by querying the database to retrieve the corresponding resident names and green action titles.
 
 The resolved values are then injected into the task table during the execution of the _refreshTables_ function, where the table is populated using a preconfigured data collection. This approach decouples internal data representation from the user interface, ensuring that the table presents meaningful information while maintaining normalized data structures within the system.
+
+### loadPointList
+
+    function loadPointList(){
+    fetch('/JSON/example.json')
+        .then(response => response.json())
+        .then(data => {
+            const listContainer = document.querySelector('.listContainer');
+            listContainer.innerHTML = '';
+            let i = 1
+            data.pointList.forEach(element => {
+                const item = document.createElement('div');
+                item.classList.add('listItem');
+
+                const mainInfo = document.createElement('div');
+                mainInfo.classList.add('mainInfo');
+
+                const pfp = document.createElement('div');
+                pfp.classList.add('pfp');
+                pfp.textContent = i
+                
+
+                const nameTag = document.createElement('p');
+                nameTag.classList.add('name', 'listText');
+                nameTag.textContent = element.name;
+
+                mainInfo.appendChild(pfp);
+                mainInfo.appendChild(nameTag);
+
+                const pointsTag = document.createElement('p');
+                pointsTag.classList.add('points', 'listText');
+                pointsTag.textContent = element.points;
+
+                item.appendChild(mainInfo);
+                item.appendChild(pointsTag);
+
+                listContainer.appendChild(item);
+
+                i++
+
+            });
+        })
+
+}
+
+The _loadPointList_ function is designed to transform raw JSON data into a consistently structured user interface. The function first fetches and parses the data, then clears the target container to prevent duplication and ensure safe re-rendering. It subsequently constructs the required DOM elements in the same order expected by the HTML structure and CSS layout.
+
+Rather than relying on predefined markup or string-based templates, the DOM is built programmatically, resulting in a clear and predictable hierarchy. Each list item contains a grouped section for the index and name, followed by the corresponding points value. This approach is noteworthy because the function not only handles data loading but also enforces the visual and structural organization of the interface, ensuring correct CSS behavior without additional layout rules. By separating data retrieval from presentation logic and centralizing rendering in a single function, the implementation remains readable, maintainable, and extensible.
+
+The implementation described in this chapter provides the basis for the testing activities presented in the following chapter.
+
+# Test
+
+In this chapter, the requirements previously defined are validated through systematic testing. The tests are organized into two tables, each presenting the test results along with corresponding comments and observations. This approach provides a clear overview of requirement compliance and system behavior.
+
+Requirement | Test Result | Comments
+-- | -- | --
+Open the application and view the dashboard | Successful | Upon launching the application, the dashboard is displayed with all expected tabs visible.
+Navigate to Residents tab | Successful | Navigating to the Residents tab displays a list of all residents along with their accumulated points.
+Create a resident | Successful | When a resident is created with all required information, the new resident is immediately displayed in the residents table.
+Edit a resident | Successful | Selecting a resident from the table and editing its data updates the information instantly. Point deductions resulting from product trades are also reflected correctly.
+Delete a resident | Successful | Deleting a resident through the edit view removes the resident immediately from the table.
+Navigate to Green Actions tab | Successful | Navigating to the Green Actions tab displays all created green actions together with their associated point values.
+Create a green action | Successful | Creating a green action with all required data results in the action being immediately added to the table.
+Edit a green action | Successful | Editing a selected green action updates its information instantly in the table.
+Delete a green action | Successful | Deleting a green action removes it immediately from the green actions table.
+Navigate to Tasks tab | Successful | Navigating to the Tasks tab displays all created tasks, including their status, deadline, associated green action, and assigned resident if applicable.
+Create a task | Successful | Creating a task with the required information adds it immediately to the table. If created without an assigned resident, any status other than Open is automatically reverted to Open.
+Edit a task | Successful | Editing a task updates its data instantly. The associated green action cannot be modified. Status changes are only allowed when a resident is assigned. If a task is marked as Completed, reward points are automatically added to the assigned resident.
+Delete a task | Successful | Deleting a task through the edit view removes it immediately from the task table.
+Navigate to Products tab (administrative application) | Successful | Navigating to the Products tab displays a list of all available products.
+Access the website as a resident | Successful | Accessing the website displays all expected navigation tabs for residents.
+Navigate to Tasks section (website) | Successful | The Tasks section displays all tasks with their available points, status, deadline, associated green action, and assigned resident if applicable.
+Navigate to Residents section (website) | Successful | The Residents section displays a list of residents without names, ordered from highest to lowest points.
+Navigate to Products section (website) | Successful | The Products section displays all available products that residents can consult for potential point exchanges through Green Bob.
+
+
+Requirement | Test Result | Comments
+-- | -- | --
+View task history | Unsuccessful | Attempting to view the task history after editing a resident produces no response, as this functionality was not implemented.
+Delete a green action and its associated tasks | Unsuccessful | Deleting a green action does not remove the tasks associated with it. This results in inconsistent data and causes errors when attempting to close an affected task.
+Reduce product quantity after a trade | Unsuccessful | When a product is traded and points are deducted from a resident, the product quantity remains unchanged instead of being reduced accordingly.
