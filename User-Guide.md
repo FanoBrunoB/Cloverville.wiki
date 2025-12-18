@@ -290,3 +290,11 @@ This section shows the total amount of points collected by the community. You ca
 <img width="1000" height="600" alt="Screenshot 2025-12-18 at 4 03 39 PM" src="https://github.com/user-attachments/assets/e862a6c9-e8ad-4370-8c87-75c348a29e09" />
 
 _Figure 13 — Trade products_
+
+## End of Residents Website Guide
+
+You have now seen how to navigate the residents website and explore its main features. You can view the anonymous leaderboard, check community tasks, and understand the available products and points in the system. With this information, residents can follow the progress of the community and stay aware of the actions and rewards within Cloverville.
+
+# End of User Guide
+
+This concludes the user guide for the Cloverville system. You now know how to start both applications, use the administrator dashboard, and navigate the residents website. With these tools, you can manage the community and view its progress in a clear and simple way. The system is designed to be intuitive and easy to use, helping both administrators and residents interact with Cloverville effectively.
