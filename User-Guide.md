@@ -291,7 +291,7 @@ This section shows the total amount of points collected by the community. You ca
 
 _Figure 13 — Trade products_
 
-## End of Residents Website Guide
+## End of Resident's Website Guide
 
 You have now seen how to navigate the residents website and explore its main features. You can view the anonymous leaderboard, check community tasks, and understand the available products and points in the system. With this information, residents can follow the progress of the community and stay aware of the actions and rewards within Cloverville.
 
